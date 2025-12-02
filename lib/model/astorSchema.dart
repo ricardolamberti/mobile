@@ -1417,6 +1417,7 @@ class AstorComponente {
     }
     return list;
   }
+
   List<AstorComponente> findNavBar() {
     List<AstorComponente> list= [];
     if (attributes['role_mobile']=="NAVBAR") {
@@ -1728,11 +1729,15 @@ class AstorApp {
     return this;
   }
 
+  void cleanDrawer() {
+    _drawer = null;
+  }
   AstorApp _update(String ajaxContainer,Map<String, dynamic> json) {
     bool find = false;
     if (ajaxContainer=='view_area_and_title') {
       clearProviders();
       clearActions();
+      cleanDrawer();
     }
     for (AstorView view in application_views) {
       find=view.update(ajaxContainer,json);

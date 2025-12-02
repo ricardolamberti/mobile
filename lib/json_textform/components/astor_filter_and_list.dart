@@ -133,6 +133,7 @@ class AstorFilterAndList extends StatelessWidget {
   }
 }
 
+
 class AstorFilterPanel extends StatefulWidget {
   final AstorComponente form;
   final OnBuildBody onBuildBody;
@@ -155,27 +156,41 @@ class _AstorFilterPanelState extends State<AstorFilterPanel> {
     final theme = Theme.of(context);
     final components = widget.form.components;
 
-    // ---- localizar +Filtros original -----------------------------------
+    // ---- localizar +Filtros original y botón de búsqueda ----------------
     AstorComponente? toggleFilter;
+    AstorComponente? searchButton;
+
     for (final c in components) {
+      // +Filtros (checkbox especial)
       if (c.type == 'check_box_responsive_noform' &&
           c.name.contains('hideshow_filter')) {
         toggleFilter = c;
-        break;
+      }
+
+      // Botón "buscar" de WinList:
+      // type = link && action_target comienza con do-WinListRefreshAction
+      if (searchButton == null && c.type == 'link') {
+        final target = c.attributes['action_target'] ?? '';
+        if (target.startsWith('do-WinListRefreshAction')) {
+          searchButton = c;
+        }
       }
     }
 
     final hasToggle = toggleFilter != null;
+    final hasSearchButton = searchButton != null;
 
-    // lo ocultamos del render normal
+    // ocultar +Filtros del render normal
     if (toggleFilter != null) {
       toggleFilter!.forceVisible = false;
     }
 
     final bool isExpanded = toggleFilter?.valueChecked ?? false;
 
-    // ---- separar campos del form ---------------------------------------
-    final fieldComponents = components.where((c) => c != toggleFilter).toList();
+    // ---- separar campos del form (sin toggle ni botón buscar) ----------
+    final fieldComponents = components
+        .where((c) => c != toggleFilter && c != searchButton)
+        .toList();
 
     final inlineFields =
     fieldComponents.where((c) => c.inline == true).toList();
@@ -196,7 +211,23 @@ class _AstorFilterPanelState extends State<AstorFilterPanel> {
                 const Icon(Icons.filter_list),
                 const SizedBox(width: 8),
                 Text('Filtros', style: theme.textTheme.titleMedium),
+
+                if (hasSearchButton) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Buscar',
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () {
+                      if (searchButton != null &&
+                          widget.onRefreshForm != null) {
+                        widget.onRefreshForm!(searchButton!, context);
+                      }
+                    },
+                  ),
+                ],
+
                 const Spacer(),
+
                 if (hasToggle)
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -212,7 +243,7 @@ class _AstorFilterPanelState extends State<AstorFilterPanel> {
                           if (toggleFilter == null) return;
 
                           // mismo flujo que JSONCheckboxField
-                           toggleFilter!.value = value;
+                          toggleFilter!.value = value;
 
                           if (toggleFilter!.refreshForm &&
                               widget.onRefreshForm != null) {
@@ -257,7 +288,6 @@ class _AstorFilterPanelState extends State<AstorFilterPanel> {
                         spacing: 12,
                         runSpacing: 12,
                         children: inlineFields.map((c) {
-                          // cálculo de ancho por item según ancho total
                           double itemWidth;
                           if (maxWidth < 600) {
                             // mobile -> uno por fila
@@ -303,6 +333,8 @@ class _AstorFilterPanelState extends State<AstorFilterPanel> {
     );
   }
 }
+
+
 
 
 

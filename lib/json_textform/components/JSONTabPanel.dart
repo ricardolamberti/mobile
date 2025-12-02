@@ -51,17 +51,22 @@ class JSONTabPanel extends StatelessWidget {
     }
   }
   @override
+  @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-        length: schema.tabs.length, // length of tabs
-        initialIndex: getIndex(schema.tabselect),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+      length: schema.tabs.length, // cantidad de tabs
+      initialIndex: getIndex(schema.tabselect),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
           TabBar(
+            isScrollable: true,                 // <--- clave para muchas tabs
             labelColor: Colors.blue,
             unselectedLabelColor: Colors.black,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 16),
             tabs: [
               for (final tabheader in schema.tabs.values)
-                Tab(text: tabheader.title)
+                Tab(text: tabheader.title),
             ],
             onTap: (index) {
               final name = getKey(index);
@@ -73,20 +78,28 @@ class JSONTabPanel extends StatelessWidget {
             },
           ),
           Container(
-              height: 1800, //height of TabBarView
-              decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: Colors.grey, width: 0.5))
+            height: 1800, //height of TabBarView (como lo tenías)
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Colors.grey, width: 0.5),
               ),
-              child: TabBarView(children: <Widget>[
+            ),
+            child: TabBarView(
+              children: <Widget>[
                 for (final tabcontent in schema.tabsContent.values)
                   JSONDiv(
-                      schema: tabcontent,
-                      useBootstrap: false,
-                      actionBar: false,
-                      onBuildBody: onBuildBody)
-              ])
-          )
-        ]));
+                    schema: tabcontent,
+                    useBootstrap: false,
+                    actionBar: false,
+                    onBuildBody: onBuildBody,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
+
 }
 

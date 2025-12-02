@@ -172,7 +172,7 @@ class PushNotification {
   Future<void> _prepareNotifications() async {
     // Inicializa el plugin de notificaciones locales.
 
-    const android = AndroidInitializationSettings('app_icon');
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
 
     // 🔁 API nueva de flutter_local_notifications:
     //   - DarwinInitializationSettings reemplaza IOSInitializationSettings
